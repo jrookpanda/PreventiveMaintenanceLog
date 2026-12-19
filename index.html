@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="km" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>តាមដាន PM និង Downtime | PM & Asset Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'media', theme: { extend: { fontFamily: { sans: ['"Noto Sans Khmer"', 'Inter', 'sans-serif'] } } } };</script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
+  <div class="max-w-xl mx-auto px-4 py-6 space-y-4">
+    <header class="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div>
+        <span class="inline-block rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-200 text-xs font-semibold px-3 py-0.5 mb-1">RAD-QC-PM-001-v1.0 • Tool 8</span>
+        <h1 class="text-xl font-bold">តាមដាន PM និង Downtime <span class="block text-xs font-medium text-slate-500">PM &amp; Asset Downtime Tracker</span></h1>
+      </div>
+      <button type="button" id="csv8" class="rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold">CSV</button>
+    </header>
+    <form id="f8" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+      <div class="grid grid-cols-2 gap-3">
+        <input id="asset8" required placeholder="ម៉ាស៊ីន • Asset (CT-01)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm" />
+        <input id="pmDue8" placeholder="PM លើកក្រោយ (dd/mm/yyyy)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <input id="downH8" type="number" step="0.5" placeholder="ម៉ោង Downtime (h)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm" />
+        <select id="acc8" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm">
+          <option value="PASS">Acceptance PASS</option>
+          <option value="PENDING">PENDING • ផ្អាក</option>
+        </select>
+      </div>
+      <button class="w-full rounded-xl bg-sky-600 text-white py-2.5 text-xs font-bold">រក្សាទុក • Save Asset Log</button>
+    </form>
+    <div id="list8" class="space-y-2 text-xs"></div>
+  </div>
+  <script>
+    const K8 = 'rad_tool8_pm_v1';
+    const nowM = () => { const d = new Date(), p = n => String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`; };
+    const load = () => JSON.parse(localStorage.getItem(K8) || '[]');
+    const render = () => { document.getElementById('list8').innerHTML = load().slice(0,15).map(r => `<div class="rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 flex justify-between"><span><b>${r.asset}</b> • Due: ${r.pmDue||'-'} • Down: ${r.downH||0}h</span><span class="font-bold ${r.acc==='PASS'?'text-emerald-600':'text-amber-600'}">${r.acc}</span></div>`).join(''); };
+    f8.addEventListener('submit', e => { e.preventDefault(); const logs = load(); logs.unshift({ ts: nowM(), asset: asset8.value.trim(), pmDue: pmDue8.value.trim(), downH: downH8.value, acc: acc8.value }); localStorage.setItem(K8, JSON.stringify(logs)); render(); f8.reset(); });
+    csv8.addEventListener('click', () => { const r = load(); if (!r.length) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([['ts,asset,pmDue,downH,acc', ...r.map(x => `${x.ts},${x.asset},${x.pmDue},${x.downH},${x.acc}`)].join('\n')], {type:'text/csv'})); a.download='tool8_pm.csv'; a.click(); });
+    render();
+  </script>
+</body>
+</html>
